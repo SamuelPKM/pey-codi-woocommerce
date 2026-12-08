@@ -9,6 +9,11 @@ serverless en AWS. Hecho para el bounty de WordPress del Hackatón México 2026.
   queda "En espera" para revisión.
 - Si el webhook de pey no llega, un barrido cada minuto revisa con pey los cobros pendientes.
 - Checkout clásico y de bloques, compatible con HPOS.
+- **Asistente de configuración** en los ajustes del plugin: revisa la moneda, la URL del backend, la conexión con
+  pey, los avisos de pago y que CoDi esté activo, marca el siguiente paso y, si algo no se resuelve, lleva al buzón
+  de ayuda de Cóbrale.
+- **Conexión con Cóbrale (opcional):** un código de solo lectura (`lk_…`) para que el panel de Cóbrale muestre los
+  QR de esta tienda que siguen vigentes. No puede crear ni cambiar cobros, y se revoca desde el plugin.
 
 ## Arquitectura
 
@@ -66,6 +71,8 @@ plugin/pey-codi-woocommerce/ el plugin de WordPress
 | `PATCH /stores/me` | token | `{webhookSecret?, callbackUrl?, apiKey?, name?}` |
 | `POST /charges` | token | `{orderId, amount, method: qr\|push\|link, phone?, successUrl?, backUrl?}` + `Idempotency-Key` |
 | `GET /charges/{id}` | token | Estado del cobro (si está pendiente consulta a pey, a lo más cada 10 s) |
+| `GET /charges` | token o código lk_ | Cobros de la tienda (`?status=pending&method=qr`): solo los que siguen vigentes |
+| `POST` / `DELETE /stores/me/link` | token | Genera o revoca el código de solo lectura para Cóbrale |
 | `POST /webhooks/pey/{storeId}` | firma | Webhook de pey |
 
 ## Desplegar el backend
