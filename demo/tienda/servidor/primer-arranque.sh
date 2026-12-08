@@ -29,13 +29,15 @@ __DOMAIN__ {
 }
 CADDY
 
+# Se puede volver a correr: recrea los contenedores (los datos viven en volúmenes).
+docker rm -f tienda-db tienda-wp tienda-caddy >/dev/null 2>&1 || true
 docker network create tienda >/dev/null 2>&1 || true
 docker run -d --name tienda-db --network tienda --restart unless-stopped \
   -e MARIADB_DATABASE=wordpress -e MARIADB_USER=wordpress -e MARIADB_PASSWORD="$DB_PASSWORD" \
   -e MARIADB_RANDOM_ROOT_PASSWORD=1 -v tienda-db:/var/lib/mysql --log-opt max-size=10m mariadb:11
 docker run -d --name tienda-wp --network tienda --restart unless-stopped \
   -e WORDPRESS_DB_HOST=tienda-db -e WORDPRESS_DB_USER=wordpress -e WORDPRESS_DB_PASSWORD="$DB_PASSWORD" \
-  -e WORDPRESS_DB_NAME=wordpress -v tienda-wp:/var/www/html --log-opt max-size=10m wordpress:6-php8.3-apache
+  -e WORDPRESS_DB_NAME=wordpress -v tienda-wp:/var/www/html --log-opt max-size=10m wordpress:php8.3-apache
 docker run -d --name tienda-caddy --network tienda --restart unless-stopped -p 80:80 -p 443:443 \
   -v /etc/tienda/Caddyfile:/etc/caddy/Caddyfile:ro -v tienda-caddy:/data --log-opt max-size=10m caddy:2.10-alpine
 
@@ -51,7 +53,7 @@ docker cp /tmp/pey-codi-woocommerce.zip tienda-wp:/tmp/pey-codi-woocommerce.zip
 wp() {
   docker run --rm --network tienda --user 33:33 -v tienda-wp:/var/www/html -v /tmp:/tmp \
     -e WORDPRESS_DB_HOST=tienda-db -e WORDPRESS_DB_USER=wordpress -e WORDPRESS_DB_PASSWORD="$DB_PASSWORD" \
-    -e WORDPRESS_DB_NAME=wordpress -e HOME=/tmp wordpress:cli-php8.3 wp "$@"
+    -e WORDPRESS_DB_NAME=wordpress -e HOME=/tmp wordpress:cli-php8.3 php -d memory_limit=512M /usr/local/bin/wp "$@"
 }
 for _ in $(seq 1 30); do wp db check >/dev/null 2>&1 && break; sleep 3; done
 
@@ -59,9 +61,13 @@ if ! wp core is-installed 2>/dev/null; then
   wp core install --url="https://__DOMAIN__" --title="Tienda demo · CoDi con pey" --admin_user=admin \
     --admin_password="$(param admin-password)" --admin_email=admin@example.com --skip-email
 fi
+# La imagen puede traer una versión anterior de WordPress; WooCommerce pide la más reciente.
+wp core update
+wp core update-db
 wp option update blog_public 0
 wp rewrite structure '/%postname%/' --hard
 wp language core install es_MX --activate || true
+wp language core update || true
 
 wp plugin install woocommerce --activate
 wp language plugin install woocommerce es_MX || true
@@ -78,6 +84,20 @@ wp option update woocommerce_coming_soon no
 wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json
 wp option update woocommerce_calc_taxes no
 wp wc tool run install_pages --user=admin || true
+
+# Páginas en español y la tienda como inicio (WooCommerce las crea en inglés).
+wp eval '
+foreach (array("shop" => array("Tienda","tienda"), "cart" => array("Carrito","carrito"), "checkout" => array("Finalizar compra","finalizar-compra"), "my-account" => array("Mi cuenta","mi-cuenta")) as $slug => $new) {
+  $p = get_page_by_path($slug);
+  if ($p) { global $wpdb; $wpdb->update($wpdb->posts, array("post_title" => $new[0], "post_name" => $new[1]), array("ID" => $p->ID)); clean_post_cache($p->ID); }
+}
+$sample = get_page_by_path("sample-page"); if ($sample) { wp_delete_post($sample->ID, true); }
+$shop = get_page_by_path("tienda");
+if ($shop) { update_option("show_on_front", "page"); update_option("page_on_front", $shop->ID); }
+update_option("woocommerce_permalinks", array("product_base" => "producto", "category_base" => "categoria", "tag_base" => "etiqueta", "attribute_base" => "", "use_verbose_page_rules" => false));
+update_option("blogdescription", "Tienda de prueba del plugin CoDi con pey");
+'
+wp rewrite flush
 
 # El plugin con la URL del backend. La API key y el secreto del webhook los pone la tienda desde el admin.
 wp option update woocommerce_pey_codi_settings --format=json \
