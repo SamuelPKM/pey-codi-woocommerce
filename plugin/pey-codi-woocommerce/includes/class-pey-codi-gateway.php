@@ -155,51 +155,21 @@ class Pey_Codi_Gateway extends WC_Payment_Gateway {
 		return $saved;
 	}
 
-	/** Estado de la conexión arriba de los ajustes: URL del webhook y si ya llegan avisos. */
+	/** Arriba de los ajustes: el asistente que revisa cada paso y dice qué sigue. */
 	public function admin_options() {
 		echo '<h2>' . esc_html( $this->get_method_title() ) . '</h2>';
 		echo wp_kses_post( wpautop( $this->get_method_description() ) );
-		$this->render_connection_status();
+		Pey_Codi_Assistant::render( $this );
 		echo '<table class="form-table">';
 		$this->generate_settings_html();
 		echo '</table>';
-	}
-
-	private function render_connection_status() {
-		if ( '' === Pey_Codi_Client::token() ) {
-			echo '<div class="notice notice-info inline"><p>' . esc_html__( 'Para conectar: pega la URL del backend y tu API key de pey, y guarda.', 'pey-codi-woocommerce' ) . '</p></div>';
-			return;
-		}
-		try {
-			$me = $this->client()->me();
-		} catch ( Pey_Codi_Error $error ) {
-			echo '<div class="notice notice-error inline"><p>' . esc_html( $error->getMessage() ) . '</p></div>';
-			return;
-		}
-		$ok = ! empty( $me['webhookConfigured'] );
-		echo '<div class="notice ' . ( $ok ? 'notice-success' : 'notice-warning' ) . ' inline"><p><strong>' . esc_html__( 'Conectada con pey.', 'pey-codi-woocommerce' ) . '</strong> ';
-		if ( $ok ) {
-			echo esc_html__( 'Los avisos de pago están configurados.', 'pey-codi-woocommerce' );
-			if ( ! empty( $me['lastWebhookAt'] ) ) {
-				/* translators: %s: fecha del último aviso */
-				echo ' ' . esc_html( sprintf( __( 'Último aviso: %s.', 'pey-codi-woocommerce' ), $me['lastWebhookAt'] ) );
-			}
-		} else {
-			echo esc_html__( 'Falta el webhook: sin él los pedidos igual se confirman, pero tardan hasta un minuto.', 'pey-codi-woocommerce' );
-		}
-		echo '</p><p>' . esc_html__( 'En pey → Desarrollador → Webhooks, crea uno con esta URL y pega aquí su secreto:', 'pey-codi-woocommerce' ) . '<br><code>' . esc_html( $me['webhookUrl'] ) . '</code></p>';
-		$this->render_cobrale_link( $me );
-		if ( ! empty( $me['lastWebhookRejection'] ) ) {
-			echo '<p>' . esc_html__( 'El último aviso de pey no pasó la verificación de firma: revisa que el secreto sea el del webhook de esta URL.', 'pey-codi-woocommerce' ) . '</p>';
-		}
-		echo '</div>';
 	}
 
 	/**
 	 * Conectar con Cóbrale: un código de solo lectura para que el panel de Cóbrale
 	 * muestre los QR de esta tienda que siguen vigentes. No puede crear ni cambiar cobros.
 	 */
-	private function render_cobrale_link( array $me ) {
+	public function render_cobrale_link( array $me ) {
 		$url   = admin_url( 'admin-post.php' );
 		$fresh = get_transient( 'pey_codi_link_code_' . get_current_user_id() );
 		$error = get_transient( 'pey_codi_link_error_' . get_current_user_id() );

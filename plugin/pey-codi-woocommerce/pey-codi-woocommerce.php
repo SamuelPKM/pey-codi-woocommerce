@@ -42,6 +42,7 @@ add_action(
 		require_once PEY_CODI_DIR . 'includes/class-pey-codi-client.php';
 		require_once PEY_CODI_DIR . 'includes/class-pey-codi-orders.php';
 		require_once PEY_CODI_DIR . 'includes/class-pey-codi-gateway.php';
+		require_once PEY_CODI_DIR . 'includes/class-pey-codi-assistant.php';
 		require_once PEY_CODI_DIR . 'includes/class-pey-codi-rest.php';
 
 		add_filter(
