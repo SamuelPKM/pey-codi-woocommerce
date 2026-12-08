@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+backend/.build/
+backend/cdk.out/
+# Editores y sistema
+.DS_Store
+.vscode/
+.idea/
+# Paquete del plugin
+dist/
+# Secretos locales
+.env
+*.local.json

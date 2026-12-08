@@ -1,0 +1,9 @@
+{
+  "app": "python app.py",
+  "build": "python scripts/build_lambdas.py",
+  "watch": { "include": ["lambdas/**", "stack/**", "app.py"] },
+  "context": {
+    "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
+    "@aws-cdk/core:target-partitions": ["aws"]
+  }
+}

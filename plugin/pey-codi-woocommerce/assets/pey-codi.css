@@ -1,0 +1,29 @@
+.pey-codi-box {
+  margin: 1.5em 0;
+  padding: 1.5em;
+  border: 1px solid #d4d4d8;
+  border-radius: 12px;
+  text-align: center;
+}
+.pey-codi-box h2 { margin-top: 0; }
+.pey-codi-state { display: none; }
+.pey-codi-box[data-status="paid"] [data-show="paid"],
+.pey-codi-box[data-status="pending"] [data-show="pending"],
+.pey-codi-box[data-status="unknown"] [data-show="pending"],
+.pey-codi-box[data-status="expired"] [data-show="expired"],
+.pey-codi-box[data-status="review"] [data-show="review"] { display: block; }
+.pey-codi-box[data-status="paid"] { border-color: #10b981; background: #ecfdf5; }
+.pey-codi-steps { display: inline-block; text-align: left; margin: 0 0 1em; }
+.pey-codi-qr { display: block; margin: 0 auto 1em; background: #fff; padding: 8px; border-radius: 8px; }
+.pey-codi-qr-text { display: block; word-break: break-all; font-size: 0.8em; }
+.pey-codi-wait { color: #52525b; font-size: 0.95em; }
+.pey-codi-spinner {
+  display: inline-block; width: 0.9em; height: 0.9em; margin-right: 0.4em; vertical-align: -0.1em;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: pey-codi-spin 0.8s linear infinite;
+}
+@keyframes pey-codi-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pey-codi-spinner { animation: none; } }
+.pey-codi-fields label { display: block; }
+.pey-codi-phone input { display: block; width: 100%; max-width: 16em; margin-top: 0.25em; }
+.pey-codi-phone small { display: block; color: #71717a; }
