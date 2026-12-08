@@ -1,0 +1,14 @@
+[
+  {"name": "Café de Chiapas 250 g", "price": "12.00", "category": "Café y cacao", "color": "#6b3e26", "accent": "#f3d9b1", "short": "Tueste medio, de altura. Notas de chocolate y nuez."},
+  {"name": "Taza de barro", "price": "10.00", "category": "Artesanía", "color": "#a4532f", "accent": "#fbe3cf", "short": "Hecha a mano en Oaxaca. Cada pieza es única."},
+  {"name": "Salsa macha", "price": "5.00", "category": "Cocina", "color": "#8e1b10", "accent": "#ffd6a0", "short": "Chile de árbol y cacahuate, en aceite de oliva."},
+  {"name": "Chocolate de mesa 200 g", "price": "15.00", "category": "Café y cacao", "color": "#3e2216", "accent": "#e9c9a8", "short": "Cacao de Tabasco con canela, molido en piedra."},
+  {"name": "Café de Veracruz 500 g", "price": "25.00", "category": "Café y cacao", "color": "#4a2c1a", "accent": "#d8b98f", "short": "Grano entero de Coatepec, tueste oscuro."},
+  {"name": "Mole poblano 250 g", "price": "18.00", "category": "Cocina", "color": "#5a1e12", "accent": "#f2c58d", "short": "Pasta lista para preparar. Receta de Puebla."},
+  {"name": "Vainilla de Papantla", "price": "20.00", "category": "Cocina", "color": "#3b3a1f", "accent": "#f4e6b0", "short": "Dos vainas curadas de Veracruz."},
+  {"name": "Miel de abeja melipona", "price": "16.00", "category": "Cocina", "color": "#b5761b", "accent": "#fff1c7", "short": "De Yucatán, 250 ml. Cosechada de forma tradicional."},
+  {"name": "Servilletas bordadas", "price": "14.00", "category": "Artesanía", "color": "#1f5f6b", "accent": "#d6f0ee", "short": "Juego de 4, bordadas a mano en Chiapas."},
+  {"name": "Alebrije pequeño", "price": "22.00", "category": "Artesanía", "color": "#5b2a86", "accent": "#ffd23f", "short": "Tallado en copal y pintado a mano en Oaxaca."},
+  {"name": "Jabón artesanal de avena", "price": "6.00", "category": "Cuidado personal", "color": "#7a8b5c", "accent": "#f2efe1", "short": "Avena y miel, hecho en frío. 100 g."},
+  {"name": "Bolsa de palma", "price": "19.00", "category": "Artesanía", "color": "#8a6a2f", "accent": "#f6e7c1", "short": "Tejida a mano en la Mixteca."}
+]
