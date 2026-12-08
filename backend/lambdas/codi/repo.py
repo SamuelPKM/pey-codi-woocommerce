@@ -36,6 +36,7 @@ class Repo(Protocol):
     def webhook_seen(self, store_id: str, webhook_id: str) -> bool: ...
     def remember_webhook(self, store_id: str, webhook_id: str) -> None: ...
     def list_sweep(self, limit: int) -> list[Charge]: ...
+    def list_by_store(self, store_id: str, limit: int) -> list[Charge]: ...
 
 
 def _store_key(store_id: str) -> dict[str, str]:
@@ -99,6 +100,12 @@ class DynamoRepo:
         from boto3.dynamodb.conditions import Key
         items = self.table.query(IndexName="sweep", KeyConditionExpression=Key("sweep").eq("1"),
                                  Limit=limit).get("Items", [])
+        return [Charge.from_item(i) for i in items]
+
+    def list_by_store(self, store_id: str, limit: int) -> list[Charge]:
+        from boto3.dynamodb.conditions import Key
+        items = self.table.query(IndexName="store", KeyConditionExpression=Key("store_id").eq(store_id),
+                                 ScanIndexForward=False, Limit=limit).get("Items", [])
         return [Charge.from_item(i) for i in items]
 
     @staticmethod
@@ -174,6 +181,11 @@ class MemoryRepo:
     def list_sweep(self, limit: int) -> list[Charge]:
         found = [Charge.from_item(dict(i)) for i in self.charges.values() if i.get("sweep") == "1"]
         found.sort(key=lambda c: (c.status != PENDING, c.created_at))
+        return found[:limit]
+
+    def list_by_store(self, store_id: str, limit: int) -> list[Charge]:
+        found = [Charge.from_item(dict(i)) for i in self.charges.values() if i["store_id"] == store_id]
+        found.sort(key=lambda c: c.created_at, reverse=True)
         return found[:limit]
 
     def claim_idempotency(self, store_id: str, key: str, charge_id: str) -> str | None:

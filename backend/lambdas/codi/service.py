@@ -116,6 +116,59 @@ class CodiService:
             raise denied
         return store
 
+    def authenticate_reader(self, authorization: str | None) -> tuple[Store, bool]:
+        """Como authenticate, pero también acepta el código de solo lectura (``lk_``).
+
+        Devuelve (tienda, solo_lectura).
+        """
+        if authorization and authorization.startswith("Bearer lk_"):
+            store_id, _, secret = authorization[len("Bearer lk_"):].partition(".")
+            store = self.repo.get_store(store_id) if store_id and secret else None
+            if store is None or not store.link_hash or not hmac.compare_digest(store.link_hash, hash_token(secret)):
+                raise ApiProblem(401, "Token inválido", "unauthorized")
+            return store, True
+        return self.authenticate(authorization), False
+
+    def create_link(self, store: Store) -> str:
+        """Nuevo código de solo lectura para otra app. Reemplaza al anterior (que deja de servir)."""
+        secret = secrets.token_urlsafe(32)
+        store.link_hash = hash_token(secret)
+        store.linked_at = _now_iso(self.clock())
+        self.repo.save_store(store)
+        self.log(f"tienda {store.store_id}: nuevo código de solo lectura")
+        return f"lk_{store.store_id}.{secret}"
+
+    def revoke_link(self, store: Store) -> None:
+        store.link_hash = None
+        store.linked_at = None
+        self.repo.save_store(store)
+
+    def list_charges(self, store: Store, query: Mapping[str, str]) -> list[Charge]:
+        """Los cobros más recientes de la tienda. Con status=pending, solo los que todavía se pueden pagar."""
+        status = query.get("status")
+        method = query.get("method")
+        if status not in (None, PENDING, *FINAL):
+            raise ApiProblem(400, "status inválido")
+        if method not in (None, *METHODS):
+            raise ApiProblem(400, "method inválido")
+        try:
+            limit = max(1, min(int(query.get("limit") or 50), 100))
+        except ValueError as error:
+            raise ApiProblem(400, "limit debe ser un número") from error
+        now = self.clock()
+        found = []
+        for charge in self.repo.list_by_store(store.store_id, 200):
+            if status and charge.status != status:
+                continue
+            if method and charge.method != method:
+                continue
+            if status == PENDING and charge.expires_at <= now:
+                continue
+            found.append(charge)
+            if len(found) >= limit:
+                break
+        return found
+
     def update_store(self, store: Store, body: Mapping[str, Any]) -> Store:
         if "callbackUrl" in body:
             self._check_callback(str(body["callbackUrl"]))
@@ -154,6 +207,8 @@ class CodiService:
             "webhookConfigured": store.webhook_configured,
             "lastWebhookAt": store.last_webhook_at,
             "lastWebhookRejection": store.last_webhook_rejection,
+            "linked": store.link_hash is not None,
+            "linkedAt": store.linked_at,
         }
 
     def _check_callback(self, url: str) -> None:

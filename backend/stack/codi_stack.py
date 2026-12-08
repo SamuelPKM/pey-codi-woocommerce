@@ -56,6 +56,14 @@ class CodiStack(Stack):
             projection_type=dynamodb.ProjectionType.ALL,
         )
 
+        # Cobros de una tienda, los más recientes primero (para que otra app vea los QR vigentes).
+        table.add_global_secondary_index(
+            index_name="store",
+            partition_key=dynamodb.Attribute(name="store_id", type=dynamodb.AttributeType.STRING),
+            sort_key=dynamodb.Attribute(name="created_at", type=dynamodb.AttributeType.STRING),
+            projection_type=dynamodb.ProjectionType.ALL,
+        )
+
         env = {"TABLE_NAME": table.table_name, "KEY_ID": key.key_arn, "PEY_BASE_URL": pey_base_url}
         code = _lambda.Code.from_asset(str(BUILD_DIR))
 
@@ -84,7 +92,8 @@ class CodiStack(Stack):
         api_integration = integrations.HttpLambdaIntegration("ApiIntegration", api_fn)
         for path, methods in (("/stores", [apigw.HttpMethod.POST]),
                               ("/stores/me", [apigw.HttpMethod.GET, apigw.HttpMethod.PATCH]),
-                              ("/charges", [apigw.HttpMethod.POST]),
+                              ("/stores/me/link", [apigw.HttpMethod.POST, apigw.HttpMethod.DELETE]),
+                              ("/charges", [apigw.HttpMethod.POST, apigw.HttpMethod.GET]),
                               ("/charges/{chargeId}", [apigw.HttpMethod.GET])):
             http_api.add_routes(path=path, methods=methods, integration=api_integration)
         http_api.add_routes(path="/webhooks/pey/{storeId}", methods=[apigw.HttpMethod.POST],

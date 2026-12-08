@@ -188,10 +188,69 @@ class Pey_Codi_Gateway extends WC_Payment_Gateway {
 			echo esc_html__( 'Falta el webhook: sin él los pedidos igual se confirman, pero tardan hasta un minuto.', 'pey-codi-woocommerce' );
 		}
 		echo '</p><p>' . esc_html__( 'En pey → Desarrollador → Webhooks, crea uno con esta URL y pega aquí su secreto:', 'pey-codi-woocommerce' ) . '<br><code>' . esc_html( $me['webhookUrl'] ) . '</code></p>';
+		$this->render_cobrale_link( $me );
 		if ( ! empty( $me['lastWebhookRejection'] ) ) {
 			echo '<p>' . esc_html__( 'El último aviso de pey no pasó la verificación de firma: revisa que el secreto sea el del webhook de esta URL.', 'pey-codi-woocommerce' ) . '</p>';
 		}
 		echo '</div>';
+	}
+
+	/**
+	 * Conectar con Cóbrale: un código de solo lectura para que el panel de Cóbrale
+	 * muestre los QR de esta tienda que siguen vigentes. No puede crear ni cambiar cobros.
+	 */
+	private function render_cobrale_link( array $me ) {
+		$url   = admin_url( 'admin-post.php' );
+		$fresh = get_transient( 'pey_codi_link_code_' . get_current_user_id() );
+		$error = get_transient( 'pey_codi_link_error_' . get_current_user_id() );
+		echo '<hr><p><strong>' . esc_html__( 'Cóbrale', 'pey-codi-woocommerce' ) . '</strong><br>';
+		if ( $error ) {
+			delete_transient( 'pey_codi_link_error_' . get_current_user_id() );
+			echo '<span style="color:#b32d2e">' . esc_html( $error ) . '</span><br>';
+		}
+		if ( $fresh ) {
+			delete_transient( 'pey_codi_link_code_' . get_current_user_id() );
+			echo esc_html__( 'Copia este código y pégalo en Cóbrale → Ajustes → Tienda en línea. Solo se muestra una vez:', 'pey-codi-woocommerce' );
+			echo '<br><input type="text" readonly class="large-text code" onclick="this.select()" value="' . esc_attr( $fresh ) . '">';
+		} elseif ( ! empty( $me['linked'] ) ) {
+			echo esc_html__( 'Conectada con Cóbrale: su panel ve los QR vigentes de esta tienda (solo lectura).', 'pey-codi-woocommerce' );
+		} else {
+			echo esc_html__( '¿Usas Cóbrale en tu negocio? Conéctalos para ver en su panel los QR de esta tienda que siguen vigentes.', 'pey-codi-woocommerce' );
+		}
+		echo '</p><p>';
+		foreach ( array( 'create' => ! empty( $me['linked'] ) ? __( 'Generar un código nuevo', 'pey-codi-woocommerce' ) : __( 'Generar código para Cóbrale', 'pey-codi-woocommerce' ), 'revoke' => __( 'Desconectar Cóbrale', 'pey-codi-woocommerce' ) ) as $op => $label ) {
+			if ( 'revoke' === $op && empty( $me['linked'] ) ) {
+				continue;
+			}
+			printf(
+				'<a class="button" href="%s">%s</a> ',
+				esc_url( wp_nonce_url( add_query_arg( array( 'action' => 'pey_codi_link', 'op' => $op ), $url ), 'pey_codi_link' ) ),
+				esc_html( $label )
+			);
+		}
+		echo '</p>';
+	}
+
+	/** admin-post.php?action=pey_codi_link&op=create|revoke */
+	public static function handle_link_action() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'No tienes permiso para esto.', 'pey-codi-woocommerce' ), 403 );
+		}
+		check_admin_referer( 'pey_codi_link' );
+		$gateway = new self();
+		$op      = isset( $_GET['op'] ) ? sanitize_key( wp_unslash( $_GET['op'] ) ) : '';
+		try {
+			if ( 'create' === $op ) {
+				$result = $gateway->client()->create_link();
+				set_transient( 'pey_codi_link_code_' . get_current_user_id(), $result['linkToken'], 10 * MINUTE_IN_SECONDS );
+			} elseif ( 'revoke' === $op ) {
+				$gateway->client()->revoke_link();
+			}
+		} catch ( Pey_Codi_Error $error ) {
+			set_transient( 'pey_codi_link_error_' . get_current_user_id(), $error->getMessage(), MINUTE_IN_SECONDS );
+		}
+		wp_safe_redirect( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=' . PEY_CODI_ID ) );
+		exit;
 	}
 
 	public function is_available() {

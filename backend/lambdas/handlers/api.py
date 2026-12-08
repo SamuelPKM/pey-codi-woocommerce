@@ -5,6 +5,12 @@
   PATCH /stores/me           {webhookSecret?, callbackUrl?, apiKey?, name?}
   POST  /charges             crea un cobro (Idempotency-Key recomendada)
   GET   /charges/{id}        estado del cobro (si está pendiente, pregunta a pey)
+  GET   /charges             lista (?status=pending&method=qr&limit=50)
+  POST  /stores/me/link      código de solo lectura para otra app (p. ej. Cóbrale)
+  DELETE /stores/me/link     lo revoca
+
+Con el código de solo lectura (Bearer lk_...) solo se puede leer: GET /stores/me
+(nombre de la tienda) y GET /charges.
 """
 
 from __future__ import annotations
@@ -40,9 +46,21 @@ def route(svc: CodiService, event: dict[str, Any]) -> dict[str, Any]:
                                           str(body.get("callbackUrl") or ""))
         return json_response(201, {**svc.store_view(store, public_base_url(event)), "token": token})
 
-    store = svc.authenticate(headers.get("authorization"))
-    if path == "/stores/me" and method == "GET":
+    if method == "GET" and path in ("/stores/me", "/charges"):
+        store, read_only = svc.authenticate_reader(headers.get("authorization"))
+        if path == "/charges":
+            charges = svc.list_charges(store, event.get("queryStringParameters") or {})
+            return json_response(200, {"charges": [charge_view(c) for c in charges]})
+        if read_only:
+            return json_response(200, {"storeId": store.store_id, "name": store.name})
         return json_response(200, svc.store_view(store, public_base_url(event)))
+
+    store = svc.authenticate(headers.get("authorization"))
+    if path == "/stores/me/link" and method == "POST":
+        return json_response(201, {"linkToken": svc.create_link(store)})
+    if path == "/stores/me/link" and method == "DELETE":
+        svc.revoke_link(store)
+        return json_response(200, {"linked": False})
     if path == "/stores/me" and method == "PATCH":
         store = svc.update_store(store, json_body(event))
         return json_response(200, svc.store_view(store, public_base_url(event)))

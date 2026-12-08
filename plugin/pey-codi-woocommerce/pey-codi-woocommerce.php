@@ -52,6 +52,7 @@ add_action(
 			}
 		);
 		Pey_Codi_Rest::init();
+		add_action( 'admin_post_pey_codi_link', array( 'Pey_Codi_Gateway', 'handle_link_action' ) );
 	}
 );
 

@@ -35,7 +35,8 @@ class StackTest(unittest.TestCase):
         })
 
     def test_http_api_routes_and_sweep_every_minute(self):
-        for route in ("POST /stores", "GET /stores/me", "PATCH /stores/me", "POST /charges",
+        for route in ("POST /stores", "GET /stores/me", "PATCH /stores/me", "POST /charges", "GET /charges",
+                      "POST /stores/me/link", "DELETE /stores/me/link",
                       "GET /charges/{chargeId}", "POST /webhooks/pey/{storeId}"):
             self.template.has_resource_properties("AWS::ApiGatewayV2::Route", {"RouteKey": route})
         self.template.has_resource_properties("AWS::Events::Rule", {"ScheduleExpression": "rate(1 minute)"})

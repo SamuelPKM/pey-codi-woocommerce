@@ -56,6 +56,15 @@ class Pey_Codi_Client {
 		return $this->request( 'PATCH', '/stores/me', $changes );
 	}
 
+	/** Código de solo lectura para Cóbrale (reemplaza al anterior). */
+	public function create_link() {
+		return $this->request( 'POST', '/stores/me/link' );
+	}
+
+	public function revoke_link() {
+		return $this->request( 'DELETE', '/stores/me/link' );
+	}
+
 	public function create_charge( array $charge, $idempotency_key ) {
 		return $this->request( 'POST', '/charges', $charge, true, array( 'Idempotency-Key' => $idempotency_key ) );
 	}

@@ -24,6 +24,9 @@ class Store:
     webhook_secret_box: str | None = None
     last_webhook_at: str | None = None
     last_webhook_rejection: str | None = None
+    # Código de solo lectura para otra app (p. ej. Cóbrale): ve los cobros, no crea ni cambia nada.
+    link_hash: str | None = None
+    linked_at: str | None = None
 
     @property
     def webhook_configured(self) -> bool:
