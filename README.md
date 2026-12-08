@@ -100,3 +100,17 @@ python -m unittest discover -s tests -v
 
 Las pruebas usan un pey falso y DynamoDB en memoria: cubren firmas de webhook, idempotencia, montos,
 confirmación con pey, montos que no coinciden, vencimiento, reintentos de aviso y la plantilla de CDK.
+
+## Tienda de prueba (demo pública)
+
+`demo/tienda/` crea una tienda WooCommerce aparte en su propio EC2 (t3.small con MariaDB, WordPress y Caddy en
+Docker, HTTPS en `https://<ip>.sslip.io`), con el plugin instalado y tres productos de muestra:
+
+```bash
+python scripts/empaquetar_plugin.py
+API_URL=<ApiUrl de cdk deploy> MSYS_NO_PATHCONV=1 bash demo/tienda/crear.sh   # una vez
+MSYS_NO_PATHCONV=1 bash demo/tienda/actualizar-plugin.sh                       # subir cambios del plugin
+```
+
+Las contraseñas (base de datos y admin de WordPress) se generan solas y viven en SSM Parameter Store bajo
+`/pey-codi-tienda/`. La API key de pey y el secreto del webhook se capturan a mano en el admin de WordPress.

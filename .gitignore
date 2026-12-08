@@ -13,3 +13,4 @@ dist/
 # Secretos locales
 .env
 *.local.json
+backend/cdk-outputs.json
