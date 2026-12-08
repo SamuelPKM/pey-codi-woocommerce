@@ -221,8 +221,10 @@ class CodiService:
                 charge.pey_ref = result["id"]
                 charge.qr_string = result["qrString"]
             else:
-                result = pey.create_payment_link(amount=amount, success_url=str(body.get("successUrl") or ""),
-                                                 back_url=str(body.get("backUrl") or ""),
+                success_url, back_url = str(body.get("successUrl") or ""), str(body.get("backUrl") or "")
+                if not (success_url.startswith("https://") and back_url.startswith("https://")):
+                    raise ApiProblem(400, "La liga de pago necesita successUrl y backUrl con HTTPS")
+                result = pey.create_payment_link(amount=amount, success_url=success_url, back_url=back_url,
                                                  reference=charge_id, metadata=metadata)
                 charge.pey_ref = result["id"]
                 charge.link_url = result["url"]
