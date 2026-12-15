@@ -83,6 +83,13 @@ wp option update woocommerce_price_decimal_sep '.'
 wp option update woocommerce_coming_soon no
 wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json
 wp option update woocommerce_calc_taxes no
+# Inventario: WooCommerce descuenta las piezas cuando el pedido queda pagado (pey lo confirma).
+# Mientras el cliente paga, aparta las piezas 20 minutos (el QR CoDi vence en 15).
+wp option update woocommerce_manage_stock yes
+wp option update woocommerce_hold_stock_minutes 20
+wp option update woocommerce_notify_low_stock_amount 3
+wp option update woocommerce_notify_no_stock_amount 0
+wp option update woocommerce_stock_format ''
 wp wc tool run install_pages --user=admin || true
 
 # Páginas en español y la tienda como inicio (WooCommerce las crea en inglés).

@@ -29,6 +29,13 @@ foreach ( $products as $i => $data ) {
 	$product->set_status( 'publish' );
 	$product->set_menu_order( $i );
 	$product->set_virtual( true ); // sin envío: la demo va directo al pago
+	// Inventario: 10 piezas de ejemplo. Solo al crearlo o si aún no lleva conteo; si ya lo lleva, no se toca
+	// (así las ventas de prueba no se "reponen" solas al volver a correr este script).
+	if ( ! $product->get_manage_stock() ) {
+		$product->set_manage_stock( true );
+		$product->set_stock_quantity( isset( $data['stock'] ) ? (int) $data['stock'] : 10 );
+		$product->set_low_stock_amount( 3 );
+	}
 	$product->save();
 
 	$slug  = sanitize_title( remove_accents( $data['name'] ) );
