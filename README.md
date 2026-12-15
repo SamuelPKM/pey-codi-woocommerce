@@ -8,14 +8,14 @@ Hackatón México 2026.
 
 ## Por qué
 
-WooCommerce es la forma más común de tener tienda en línea con WordPress, y en México casi todas sus pasarelas
-cobran comisión por venta y tardan días en depositar. **CoDi es gratis y llega al instante**, pero no había forma
+WooCommerce es la forma más común de tener tienda en línea con WordPress, y las pasarelas de pago
+normalmente cobran comisión por venta y tardan días en depositar. **CoDi es gratis y llega al instante**, pero no había forma
 de ofrecerlo en el checkout. Con este plugin:
 
 - **La tienda** recibe el dinero en su cuenta de pey al momento, sin comisión por venta, y el pedido se confirma solo.
 - **El cliente** paga desde la app de su banco, sin capturar datos de tarjeta: escanea un QR en la computadora o
   acepta la solicitud en su celular.
-- **pey** gana un canal directo hacia miles de tiendas que ya usan WordPress, con una instalación de minutos.
+- **pey** gana un canal directo hacia las tiendas que ya usan WordPress, con una instalación de minutos.
 
 Se instala como cualquier plugin y un asistente guía la configuración paso a paso. El inventario lo lleva
 WooCommerce: las piezas se descuentan cuando pey confirma el pago y se apartan 20 minutos mientras el cliente paga.
