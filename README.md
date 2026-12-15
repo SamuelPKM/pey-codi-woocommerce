@@ -1,7 +1,26 @@
 # CoDi con pey para WooCommerce
 
 Plugin de WooCommerce para cobrar con **CoDi** usando la API de [pey](https://pey.mx), con un backend
-serverless en AWS. Hecho para el bounty de WordPress del Hackatón México 2026.
+serverless en AWS (CDK, Lambda en Python, API Gateway y DynamoDB). Hecho para el bounty de WordPress del
+Hackatón México 2026.
+
+**Tienda de prueba:** https://3-132-229-176.sslip.io (pedidos reales desde $5 MXN, con inventario).
+
+## Por qué
+
+WooCommerce es la forma más común de tener tienda en línea con WordPress, y en México casi todas sus pasarelas
+cobran comisión por venta y tardan días en depositar. **CoDi es gratis y llega al instante**, pero no había forma
+de ofrecerlo en el checkout. Con este plugin:
+
+- **La tienda** recibe el dinero en su cuenta de pey al momento, sin comisión por venta, y el pedido se confirma solo.
+- **El cliente** paga desde la app de su banco, sin capturar datos de tarjeta: escanea un QR en la computadora o
+  acepta la solicitud en su celular.
+- **pey** gana un canal directo hacia miles de tiendas que ya usan WordPress, con una instalación de minutos.
+
+Se instala como cualquier plugin y un asistente guía la configuración paso a paso. El inventario lo lleva
+WooCommerce: las piezas se descuentan cuando pey confirma el pago y se apartan 20 minutos mientras el cliente paga.
+
+## Qué hace
 
 - **QR CoDi** (compras desde la computadora), **solicitud al celular** (compras desde el teléfono) o
   **liga de pago de pey**.
