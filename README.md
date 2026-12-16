@@ -6,6 +6,8 @@ Hackatón México 2026.
 
 **Tienda de prueba:** https://3-132-229-176.sslip.io (pedidos reales desde $5 MXN, con inventario).
 
+**Video de presentación:** https://cobrale-entrega-video.s3.us-east-2.amazonaws.com/PresentacionCobrale.mp4
+
 ## Por qué
 
 WooCommerce es la forma más común de tener tienda en línea con WordPress, y las pasarelas de pago
